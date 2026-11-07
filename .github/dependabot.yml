@@ -1,8 +1,18 @@
 version: 2
+
+# Only GitHub Actions: the site has no manifest Dependabot can read (Babel is installed in CI,
+# React comes pinned from unpkg in index.html). Monthly and grouped, one PR to triage.
 updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: monthly
+      time: "06:00"
+      timezone: America/Bogota
+    open-pull-requests-limit: 1
     commit-message:
       prefix: ci
+    groups:
+      actions:
+        patterns: ["*"]
+    labels: [dependencies, ci]
