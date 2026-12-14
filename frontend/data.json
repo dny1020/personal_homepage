@@ -1,6 +1,6 @@
 {
   "name": "Jose Danilo Narvaez Arias",
-  "role": "AI & Automation Developer | LLM, RAG & Python Backends | VoIP & DevOps",
+  "role": "AI & Automation Developer | Voice AI Agents, LLM & Python | VoIP & DevOps",
   "location": "Bogotá, Colombia",
   "headline": {
     "text": "I build automation on infrastructure I",
@@ -20,7 +20,7 @@
       "title": "AI & Automation Developer",
       "company": "EMTELCO S.A.",
       "period": "Aug 2026 - Present",
-      "description": "Build AI and automation tooling for contact center and telephony operations. Develop RAG pipelines and LLM-backed internal services with Python and FastAPI. Automate internal processes and third-party integrations, packaged with Docker and shipped through CI/CD."
+      "description": "Build AI and automation tooling for contact center and telephony operations. Build real-time AI voice agents with LiveKit, ElevenLabs speech-to-text and text-to-speech, and Kamailio, integrated with Genesys Cloud and running on AWS. Build turn-based agents with LangGraph and LangChain, orchestrated from Genesys Cloud Architect, with MCP tools, Langfuse tracing and DeepEval evaluations. Develop RAG pipelines and LLM-backed internal services with Python and FastAPI. Automate internal processes and third-party integrations, packaged with Docker and shipped through CI/CD."
     },
     {
       "title": "Telephony Engineer",
@@ -76,9 +76,9 @@
   "skills": {
     "languages": ["Python", "Bash", "JavaScript", "SQL"],
     "infrastructure": ["Docker", "Nginx", "WireGuard", "Linux", "Ansible", "GitHub Actions"],
-    "telephony": ["Asterisk", "Kamailio", "SIP", "WebRTC", "SRTP", "PJSIP", "Genesys Cloud", "SBC"],
+    "telephony": ["Asterisk", "Kamailio", "LiveKit", "SIP", "WebRTC", "SRTP", "PJSIP", "Genesys Cloud", "Genesys Architect", "SBC"],
     "cloud_devops": ["AWS", "Terraform", "Prometheus", "Grafana", "CI/CD", "Systemd"],
-    "ai_data": ["FastAPI", "RAG", "LLMOps", "MCP", "pgvector", "PostgreSQL"],
+    "ai_data": ["Voice AI agents", "LangGraph", "LangChain", "LiveKit Agents", "ElevenLabs", "Langfuse", "DeepEval", "FastAPI", "RAG", "LLMOps", "MCP", "pgvector", "PostgreSQL"],
     "tools": ["Git", "Forgejo", "Vaultwarden", "Raspberry Pi"]
   },
   "capabilities": [
