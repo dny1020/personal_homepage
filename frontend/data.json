@@ -103,6 +103,9 @@
     { "language": "English", "level": "Intermediate (B1)" }
   ],
   "certifications": [
+    { "name": "Certificate of Completion: AI Fluency: Framework and Foundations", "issuer": "Anthropic", "date": "2026" },
+    { "name": "Certificate of Completion: Claude Platform 101", "issuer": "Anthropic", "date": "2026" },
+    { "name": "Certificate of Completion: Claude 101", "issuer": "Anthropic", "date": "2026" },
     { "name": "Certificate of Completion: Claude Code 101", "issuer": "Anthropic", "date": "2026" },
     { "name": "Certificate of Completion: Introduction to Agent Skills", "issuer": "Anthropic", "date": "2026" },
     { "name": "Kubernetes for the Absolute Beginners", "issuer": "KodeKloud", "date": "2025" },
