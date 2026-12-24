@@ -34,7 +34,7 @@ Edit `frontend/data.json` and push to `main` — CI/CD publishes it automaticall
 
 ## Images
 
-`frontend/portrait.jpg`, `og-image.jpg`, `apple-touch-icon.png` and `favicon.ico` are generated from `assets/IMG_2164.jpg` and committed. Regenerate them when the source photo changes:
+`frontend/portrait.jpg`, its `portrait-<width>.avif/.webp` variants, `og-image.jpg`, `apple-touch-icon.png` and `favicon.ico` are generated from `assets/IMG_2164.jpg` and committed. Regenerate them when the source photo changes:
 
 ```bash
 uv run --with pillow python scripts/generate_images.py

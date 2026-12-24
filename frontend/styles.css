@@ -242,6 +242,8 @@ img { display: block; max-width: 100%; }
   overflow: hidden;
 }
 
+.hero picture { display: contents; }
+
 .hero__photo {
   position: absolute;
   inset: 0;

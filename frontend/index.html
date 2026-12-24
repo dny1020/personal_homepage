@@ -51,7 +51,9 @@
   <link rel="preconnect" href="https://unpkg.com" crossorigin>
   <!-- The app fetches data.json as soon as it boots; start it with the scripts. -->
   <link rel="preload" href="data.json" as="fetch" crossorigin>
-  <link rel="preload" href="/portrait.jpg?v=2" as="image" fetchpriority="high">
+  <link rel="preload" as="image" type="image/avif" fetchpriority="high"
+    imagesrcset="/portrait-800.avif 800w, /portrait-1400.avif 1400w, /portrait-2000.avif 2000w"
+    imagesizes="(max-width: 1392px) 100vw, 1360px">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
@@ -62,9 +64,14 @@
       href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@100..125,400..700&display=swap"
       rel="stylesheet">
   </noscript>
-  <link rel="stylesheet" href="styles.css?v=16">
-  <!-- The deploy fills #root with a plain copy of the CV for non-JS fetchers; React replaces it. -->
-  <script>document.documentElement.classList.add('js');</script>
+  <link rel="stylesheet" href="styles.css?v=17">
+  <!-- The deploy fills #root with a plain copy of the CV for non-JS fetchers; React replaces it.
+       It stays hidden while React boots, and shows if a script fails or takes over 5 s. -->
+  <script>
+    document.documentElement.classList.add('js');
+    function showStatic() { document.documentElement.classList.remove('js'); }
+    setTimeout(showStatic, 5000);
+  </script>
   <style>.js .prerender { display: none; }</style>
 </head>
 
@@ -72,10 +79,10 @@
   <div id="root"></div>
 
   <!-- defer, in order: React, ReactDOM, then the app. Nothing here blocks the first paint. -->
-  <script defer src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
-  <script defer src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+  <script defer src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin onerror="showStatic()"></script>
+  <script defer src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin onerror="showStatic()"></script>
   <!-- app.js is pre-transpiled from app.jsx by the deploy workflow -->
-  <script defer src="app.js?v=16"></script>
+  <script defer src="app.js?v=17" onerror="showStatic()"></script>
 </body>
 
 </html>

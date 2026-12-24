@@ -6,7 +6,7 @@ Usage:
 The site renders client-side, so fetchers that don't run JavaScript
 (curl, link unfurlers, LLM crawlers) only see the <head>. This renders
 frontend/data.json into #root. React replaces it on mount, and a script in
-<head> hides it until then; <noscript> isn't used because readability-based
+<head> hides it until then, or shows it if React fails; <noscript> isn't used because readability-based
 extractors drop it. CI runs it on the deploy copy; don't commit the result.
 """
 
@@ -96,7 +96,7 @@ def main() -> None:
     if index.count(MARKER) != 1:
         sys.exit(f"render_static: expected exactly one {MARKER} in {INDEX_PATH}")
 
-    block = f'<div id="root"><div class="prerender">\n{render(data)}\n</div></div>'
+    block = f'<div id="root"><div class="prerender wrap">\n{render(data)}\n</div></div>'
     try:
         INDEX_PATH.write_text(index.replace(MARKER, block), encoding="utf-8")
     except OSError as exc:

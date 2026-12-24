@@ -18,6 +18,7 @@ SOURCE = ROOT / "assets" / "IMG_2164.jpg"
 CANVAS = (237, 241, 245)  # --mist from DESIGN.md
 INK = (20, 32, 48)  # --night
 MONOGRAM = "DN"
+PORTRAIT_WIDTHS = (800, 1400, 2000)  # app.jsx and index.html list the same widths
 # Mona Sans is the site's family; DejaVu keeps the script working on a machine
 # that does not have it.
 FONT_CANDIDATES = [
@@ -61,6 +62,12 @@ def main() -> None:
     # The hero spans the whole container, so it needs the full width.
     portrait = ImageOps.contain(source, (2000, 1640), Image.LANCZOS)
     save_jpeg(portrait, FRONTEND / "portrait.jpg", 78)
+    for width in PORTRAIT_WIDTHS:
+        resized = ImageOps.contain(source, (width, width), Image.LANCZOS).convert("RGB")
+        for extension, quality in (("avif", 60), ("webp", 78)):
+            path = FRONTEND / f"portrait-{width}.{extension}"
+            resized.save(path, quality=quality)
+            print(f"Wrote {path.relative_to(ROOT)} ({path.stat().st_size // 1024} KB)")
 
     # Social cards are 1.91:1. Crop the portrait to that ratio around the face,
     # which sits in the upper half of the frame.
