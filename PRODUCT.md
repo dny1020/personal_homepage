@@ -43,7 +43,7 @@ Content: 13+ years in IT, 6+ in VoIP engineering, all at the same telephony oper
 
 **No webchat widget.** A WebRTC webchat used to load on every page; it was removed and must not return (see "A portfolio, not a storefront").
 
-**Third-party runtime dependencies** currently in the page: React UMD from unpkg, Google Fonts (Archivo, JetBrains Mono), Credly badge images, and the open-meteo weather API. There is no LinkedIn badge script.
+**Third-party runtime dependencies** currently in the page: React UMD from unpkg, Google Fonts (Mona Sans), Credly badge images, and the open-meteo weather API. There is no LinkedIn badge script.
 
 **Client-side widgets.** Bogotá local time (`Intl.DateTimeFormat`) and live weather (open-meteo, no auth) are computed in the browser, configured by `WIDGET_CONFIG` in `app.jsx`.
 

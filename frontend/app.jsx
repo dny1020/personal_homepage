@@ -1,4 +1,4 @@
-const { useEffect, useMemo, useRef, useState } = React;
+const { useEffect, useMemo, useState } = React;
 
 const WIDGET_CONFIG = {
   timezone: 'America/Bogota',
@@ -8,10 +8,10 @@ const WIDGET_CONFIG = {
 };
 
 const WEATHER_LABELS = {
-  0: 'CLEAR', 1: 'CLEAR', 2: 'PART CLOUD', 3: 'OVERCAST',
-  45: 'FOG', 48: 'FOG', 51: 'DRIZZLE', 53: 'DRIZZLE', 55: 'DRIZZLE',
-  61: 'RAIN', 63: 'RAIN', 65: 'HEAVY RAIN', 80: 'SHOWERS', 81: 'SHOWERS',
-  82: 'HEAVY SHOWERS', 95: 'STORM', 96: 'STORM', 99: 'STORM'
+  0: 'clear', 1: 'clear', 2: 'partly cloudy', 3: 'overcast',
+  45: 'fog', 48: 'fog', 51: 'drizzle', 53: 'drizzle', 55: 'drizzle',
+  61: 'rain', 63: 'rain', 65: 'heavy rain', 80: 'showers', 81: 'showers',
+  82: 'heavy showers', 95: 'storm', 96: 'storm', 99: 'storm'
 };
 
 const SECTIONS = [
@@ -25,7 +25,7 @@ const SECTIONS = [
 /* The homelab is the strongest evidence on this CV and the one thing that
    cannot be linked — the service subdomains are NXDOMAIN in public DNS. So it is
    drawn rather than linked, and kept deliberately short on network detail. */
-const LAB_CONTAINERS = ['Forgejo', 'Vaultwarden', 'Immich', 'PostgreSQL'];
+const LAB_CONTAINERS = ['Forgejo', 'Vaultwarden', 'Immich', 'PostgreSQL', 'and a few more'];
 
 const fallbackData = {
   name: '', role: '', headline: null, location: '', bio: '', avatarUrl: '', resumeUrl: '',
@@ -38,7 +38,6 @@ const ICON_PATHS = {
   arrowRight: 'M5 12h13m0 0-5-5m5 5-5 5',
   arrowUpRight: 'M7 17 17 7m0 0H8m9 0v9',
   mail: 'M3 6h18v12H3zM3 6l9 7 9-7',
-  pin: 'M12 22s7-7.6 7-12a7 7 0 1 0-14 0c0 4.4 7 12 7 12ZM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z',
   shield: 'M12 3l7 3v6c0 4.4-3 7.7-7 9-4-1.3-7-4.6-7-9V6l7-3Z'
 };
 
@@ -64,65 +63,36 @@ function Button({ href, variant = 'primary', icon = 'arrowRight', external, down
       download={download ? '' : undefined}
     >
       {children}
-      <span className="btn__well" aria-hidden="true"><Icon name={icon} /></span>
+      <Icon name={icon} />
     </a>
   );
 }
 
-function Tags({ items, limit }) {
-  if (!items || !items.length) return null;
-  const shown = limit ? items.slice(0, limit) : items;
+function SectionHeader({ headline, lede }) {
   return (
-    <ul className="tags">
-      {shown.map((item) => <li className="tag" key={item}>{item}</li>)}
-    </ul>
-  );
-}
-
-function SectionHeader({ eyebrow, headline, emphasis, lede }) {
-  return (
-    <div className="stack-4 section-head">
-      {eyebrow ? <p className="eyebrow">{eyebrow}</p> : null}
-      <h2 className="h2">
-        {headline}
-        {emphasis ? <> <span className="em">{emphasis}</span></> : null}
-      </h2>
+    <div className="section-head">
+      <h2 className="h2">{headline}</h2>
       {lede ? <p className="body">{lede}</p> : null}
     </div>
   );
 }
 
-/* Fade-up on entry. The hidden state lives behind .js-reveal on <html>, which
-   this only sets once it knows it can put the content back. */
-function Reveal({ children, index = 0, className = '' }) {
-  const ref = useRef(null);
+/* Groups neighbours only, so a return to an earlier employer would stay in order. */
+function groupConsecutive(items, key) {
+  const groups = [];
+  items.forEach((item) => {
+    const last = groups[groups.length - 1];
+    if (last && last.key === item[key]) last.items.push(item);
+    else groups.push({ key: item[key], items: [item] });
+  });
+  return groups;
+}
 
-  useEffect(() => {
-    const node = ref.current;
-    if (!node || typeof IntersectionObserver === 'undefined') return undefined;
-
-    document.documentElement.classList.add('js-reveal');
-
-    const observer = new IntersectionObserver(
-      (entries, self) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          entry.target.classList.add('is-in');
-          self.unobserve(entry.target);
-        });
-      },
-      { rootMargin: '0px 0px -5% 0px', threshold: 0 }
-    );
-
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
-
-  return (
-    <div ref={ref} className={`reveal ${className}`} style={{ '--i': Math.min(index, 5) }}>
-      {children}
-    </div>
-  );
+/* Roles run newest first: the span starts in the last one and ends in the first. */
+function periodSpan(roles) {
+  const start = (roles[roles.length - 1].period || '').split(' - ')[0];
+  const end = (roles[0].period || '').split(' - ').pop();
+  return `${start} - ${end}`;
 }
 
 function LocalReading({ reading }) {
@@ -134,23 +104,17 @@ function LocalReading({ reading }) {
     minute: '2-digit'
   }).format(new Date(reading.time));
 
-  const parts = [WIDGET_CONFIG.city.toUpperCase(), clock];
+  const parts = [`${clock} in ${WIDGET_CONFIG.city}`];
   if (reading.temperature !== null && reading.temperature !== undefined) {
     parts.push(`${Math.round(reading.temperature)}°C`);
   }
   const sky = WEATHER_LABELS[reading.weatherCode];
   if (sky) parts.push(sky);
 
-  return (
-    <span className="reading">
-      <span className="dot" aria-hidden="true" />
-      {parts.join('  ·  ')}
-    </span>
-  );
+  return <span className="small">{parts.join(', ')}</span>;
 }
 
 function TopNav({ name, resumeUrl, current }) {
-  const [stuck, setStuck] = useState(false);
   /* The hero already offers the CV. The header only takes the offer over once
      the hero's own button has scrolled away, so the two never sit on screen
      together. It stays in the DOM either way, so the bar does not reflow. */
@@ -158,7 +122,6 @@ function TopNav({ name, resumeUrl, current }) {
 
   useEffect(() => {
     const onScroll = () => {
-      setStuck(window.scrollY > 40);
       setShowResume(window.scrollY > window.innerHeight * 0.6);
     };
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -178,11 +141,10 @@ function TopNav({ name, resumeUrl, current }) {
   ));
 
   return (
-    <header className={`header ${stuck ? 'is-stuck' : ''}`}>
-      <div className="wrap header__inner">
+    <header className="header">
+      <div className="header__inner">
         <a className="header__mark" href="#top">
-          <span className="header__name">{name || 'Danilo Narvaez'}</span>
-          <span className="header__domain">danilocloud.me</span>
+          {name || 'Danilo Narvaez'}
         </a>
         <nav className="header__nav" aria-label="Sections">{links}</nav>
         {resumeUrl ? (
@@ -196,97 +158,78 @@ function TopNav({ name, resumeUrl, current }) {
   );
 }
 
-function Hero({ data, reading, avatarOk, onAvatarError }) {
-  const headline = data.headline;
+function Hero({ data, avatarOk, onAvatarError }) {
+  if (!data.name) return null;
+
+  const { headline } = data;
+  const title = headline
+    ? [headline.text, headline.emphasis].filter(Boolean).join(' ')
+    : data.name;
+  const role = data.role ? data.role.split('|')[0].trim() : '';
+  const hasPhoto = data.avatarUrl && avatarOk;
 
   return (
-    <section className="band band--canvas hero-band" id="top">
-      <div className="wrap stack-16">
-        <div className="hero">
-          <div className="stack-8">
-            <div className="stack-6">
-              <p className="eyebrow">
-                {[data.role ? data.role.split('|')[0].trim() : '', data.location]
-                  .filter(Boolean)
-                  .join('  ·  ')}
-              </p>
-              <h1 className="display">
-                {headline ? headline.text : data.name}
-                {headline && headline.emphasis ? (
-                  <> <span className="em">{headline.emphasis}</span></>
-                ) : null}
-              </h1>
-              {data.bio ? <p className="lead">{data.bio}</p> : null}
-            </div>
-            <div className="hero__actions">
-              {data.resumeUrl ? (
-                <Button href={data.resumeUrl} icon="download" download>Download CV</Button>
-              ) : null}
-              {data.contact && data.contact.github ? (
-                <Button href={data.contact.github} variant="secondary" icon="arrowUpRight" external>
-                  View on GitHub
-                </Button>
-              ) : null}
-            </div>
+    <section className={`hero ${hasPhoto ? '' : 'hero--plain'}`} id="top">
+      {hasPhoto ? (
+        <img
+          className="hero__photo"
+          src={data.avatarUrl}
+          alt={data.name}
+          width="2000"
+          height="1640"
+          onError={onAvatarError}
+        />
+      ) : null}
+      <div className="hero__panel">
+        <div className="hero__content">
+          <h1 className="display">{title}</h1>
+          <p className="hero__role">{[role, data.location].filter(Boolean).join(' in ')}</p>
+          {data.bio ? <p className="hero__bio">{data.bio}</p> : null}
+          <div className="actions">
+            {data.resumeUrl ? (
+              <Button href={data.resumeUrl} icon="download" download>Download CV</Button>
+            ) : null}
+            {data.contact && data.contact.github ? (
+              <Button href={data.contact.github} variant="secondary" icon="arrowUpRight" external>
+                View on GitHub
+              </Button>
+            ) : null}
           </div>
-
-          {data.avatarUrl && avatarOk ? (
-            <figure className="media">
-              <img src={data.avatarUrl} alt={data.name} width="900" height="738" onError={onAvatarError} />
-            </figure>
-          ) : null}
         </div>
-
-        {(data.stats || []).length || reading ? (
-          <div className="signals">
-            {(data.stats || []).map((stat) => (
-              <div key={stat.label}>
-                <div className="signal__value">{stat.value}</div>
-                <div className="signal__label">{stat.label}</div>
-              </div>
-            ))}
-            <LocalReading reading={reading} />
-          </div>
-        ) : null}
       </div>
     </section>
   );
+}
+
+function pickSkills(groups, limit) {
+  const picked = [];
+  const longest = Math.max(0, ...groups.map((group) => group.length));
+  for (let row = 0; row < longest; row += 1) {
+    groups.forEach((group) => { if (group[row]) picked.push(group[row]); });
+  }
+  return picked.slice(0, limit);
 }
 
 function Capabilities({ capabilities, skills }) {
   if (!capabilities.length) return null;
 
   return (
-    <section className="band band--tint">
-      <div className="wrap stack-16">
+    <section className="band">
+      <div className="wrap">
         <SectionHeader
-          eyebrow="What I work on"
-          headline="Three stacks that"
-          emphasis="hold each other up"
+          headline="Three stacks that hold each other up"
           lede="Telephony taught me the systems. Running the infrastructure under them taught me to reproduce them. Automation and AI are the layer I work in now."
         />
-        <div className="grid-3">
-          {capabilities.map((capability, index) => {
-            const groups = (capability.groups || []).map((key) => skills[key] || []);
-            const tags = [];
-            for (let row = 0; tags.length < 6; row += 1) {
-              const picked = groups.map((group) => group[row]).filter(Boolean);
-              if (!picked.length) break;
-              picked.forEach((name) => { if (tags.length < 6) tags.push(name); });
-            }
-            return (
-              <Reveal key={capability.title} index={index}>
-                <article className="card card--hoverable" style={{ height: '100%' }}>
-                  <div className="capability">
-                    <span className="capability__rule" aria-hidden="true" />
-                    <h3 className="h3">{capability.title}</h3>
-                    <p className="body">{capability.description}</p>
-                    <Tags items={tags} />
-                  </div>
-                </article>
-              </Reveal>
-            );
-          })}
+        <div className="columns">
+          {capabilities.map((capability) => (
+            <article key={capability.title}>
+              <h3 className="h3">{capability.title}</h3>
+              <p className="body">{capability.description}</p>
+              <p className="keywords">
+                {pickSkills((capability.groups || []).map((key) => skills[key] || []), 6).join(', ')}
+              </p>
+            </article>
+          ))}
         </div>
       </div>
     </section>
@@ -297,44 +240,28 @@ function Projects({ projects }) {
   if (!projects.length) return null;
 
   return (
-    <section className="band band--canvas" id="work">
-      <div className="wrap stack-16">
+    <section className="band band--white" id="work">
+      <div className="wrap">
         <SectionHeader
-          eyebrow="Selected work"
-          headline="Open source, and"
-          emphasis="readable"
-          lede="Every project below is a public repository. The source is the proof — there is nothing here you cannot go and read."
+          headline="Open source, and readable"
+          lede="Every project below is a public repository. The source is the proof: there is nothing here you cannot go and read."
         />
-        <div className="grid-3">
+        <div className="projects">
           {projects.map((project, index) => (
-            <Reveal key={project.name} index={index}>
-              <article className="card card--hoverable" style={{ height: '100%' }}>
-                <div className="project">
-                  <div className="project__head">
-                    <span className="project__index">{String(index + 1).padStart(2, '0')}</span>
-                    {index === 0 ? <span className="tag tag--accent">Featured</span> : null}
-                  </div>
-                  <div className="project__body">
-                    <h3 className="h3">{project.name}</h3>
-                    <p className="body">{project.description}</p>
-                  </div>
-                  <Tags items={project.tags} />
-                  {project.github ? (
-                    <div className="project__foot">
-                      <a
-                        className="project__link"
-                        href={project.github}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        {project.github.split('//').pop()}
-                        <Icon name="arrowUpRight" />
-                      </a>
-                    </div>
-                  ) : null}
-                </div>
-              </article>
-            </Reveal>
+            <article className={`project ${index === 0 ? 'project--lead' : ''}`} key={project.name}>
+              <h3 className="project__name">
+                {project.github ? (
+                  <a href={project.github} target="_blank" rel="noopener noreferrer">
+                    {project.name}
+                    <Icon name="arrowUpRight" />
+                  </a>
+                ) : project.name}
+              </h3>
+              <div className="project__body">
+                <p className="body">{project.description}</p>
+                <p className="keywords">{(project.tags || []).join(', ')}</p>
+              </div>
+            </article>
           ))}
         </div>
       </div>
@@ -346,36 +273,34 @@ function Experience({ experience }) {
   if (!experience.length) return null;
 
   return (
-    <section className="band band--tint" id="experience">
-      <div className="wrap stack-16">
+    <section className="band" id="experience">
+      <div className="wrap">
         <SectionHeader
-          eyebrow="Experience"
-          headline="Fourteen years in IT, most of them"
-          emphasis="at one operator"
-          lede="Depth in one domain rather than breadth across many. Every role below is at the same telephony operator unless stated otherwise."
+          headline="Fourteen years in IT, the last six at one operator"
+          lede="Depth in one domain rather than breadth across many."
         />
-        <Reveal>
-          <div className="list-card">
-            {experience.map((role, index) => {
-              const running = (role.period || '').includes('Present');
-              return (
-                <article className="xp" key={`${role.title}-${index}`}>
-                  <div className="xp__period">{role.period}</div>
-                  <div className="stack-3">
-                    <h3 className="h4">{role.title}</h3>
-                    <p className="xp__org">{role.company}</p>
-                    {role.description ? <p className="body">{role.description}</p> : null}
-                  </div>
-                  {running ? (
-                    <span className="pill-now">
-                      <span className="dot" aria-hidden="true" /> Current
-                    </span>
-                  ) : <span />}
-                </article>
-              );
-            })}
-          </div>
-        </Reveal>
+        <div>
+          {groupConsecutive(experience, 'company').map((group) => (
+            <section className="employer" key={`${group.key}-${group.items[0].period}`}>
+              <div className="employer__head">
+                <h3 className="h3">{group.key}</h3>
+                <p className="small">{periodSpan(group.items)}</p>
+              </div>
+              <ol className="timeline">
+                {group.items.map((role) => {
+                  const running = (role.period || '').includes('Present');
+                  return (
+                    <li className={`role ${running ? 'role--current' : ''}`} key={role.title}>
+                      <h4 className="h4">{role.title}</h4>
+                      {group.items.length > 1 ? <p className="small">{role.period}</p> : null}
+                      {role.description ? <p className="body">{role.description}</p> : null}
+                    </li>
+                  );
+                })}
+              </ol>
+            </section>
+          ))}
+        </div>
       </div>
     </section>
   );
@@ -386,54 +311,44 @@ function Homelab({ achievements }) {
   const lab = achievements[0];
 
   return (
-    <section className="band band--canvas" id="homelab">
-      <div className="wrap stack-16">
+    <section className="band band--night" id="homelab">
+      <div className="wrap">
         <SectionHeader
-          eyebrow="Infrastructure"
-          headline="The site is deployed by the same hands that"
-          emphasis="run the rack"
+          headline="The site is deployed by the same hands that run the rack"
           lede="Nothing here is publicly reachable, by design. So it is drawn rather than linked."
         />
         <div className="lab">
-          <Reveal>
-            <div className="stack-4">
-              <h3 className="h3">{lab.title}</h3>
-              <p className="body">{lab.description}</p>
-              <p className="small">
-                TLS is a Let&rsquo;s Encrypt wildcard for the domain, renewed by certbot over
-                the Cloudflare DNS-01 challenge. The public apex you are reading now is a
-                separate path: a static build on GitHub Pages, published by GitHub Actions on
-                every push.
-              </p>
+          <p className="lab__label"><Icon name="shield" /> WireGuard, the only way in</p>
+          <div className="lab__host">
+            <div>
+              <h3 className="h3">Raspberry Pi 4</h3>
+              <p className="small">arm64, self-provisioned with Ansible</p>
             </div>
-          </Reveal>
-
-          <Reveal index={1}>
-            <div className="card lab__diagram">
-              <div className="lab__boundary">
-                <p className="lab__boundary-label">
-                  <Icon name="shield" /> WireGuard — the only way in
-                </p>
-
-                <div className="lab__node">
-                  <span className="lab__node-name">Raspberry Pi 4</span>
-                  <span className="lab__node-role">arm64 · self-provisioned with Ansible</span>
-                </div>
-
-                <span className="lab__link" aria-hidden="true" />
-
-                <div className="lab__node">
-                  <span className="lab__node-name">nginx</span>
-                  <span className="lab__node-role">reverse proxy · default deny</span>
-                </div>
-
-                <div className="lab__containers">
-                  {LAB_CONTAINERS.map((name) => <span className="tag" key={name}>{name}</span>)}
-                  <span className="tag">and a few more</span>
-                </div>
+            <div className="lab__path">
+              <div className="lab__proxy">
+                <h4 className="h4">nginx</h4>
+                <p className="small">Reverse proxy, default deny</p>
               </div>
+              <ul className="lab__services">
+                {LAB_CONTAINERS.map((name) => <li key={name}>{name}</li>)}
+              </ul>
             </div>
-          </Reveal>
+          </div>
+        </div>
+        <div className="lab__notes">
+          <div>
+            <h3 className="h4">{lab.title}</h3>
+            <p className="body">{lab.description}</p>
+          </div>
+          <div>
+            <h3 className="h4">Certificates and this page</h3>
+            <p className="body">
+              TLS is a Let&rsquo;s Encrypt wildcard for the domain, renewed by certbot over
+              the Cloudflare DNS-01 challenge. The public apex you are reading now is a
+              separate path: a static build on GitHub Pages, published by GitHub Actions on
+              every push.
+            </p>
+          </div>
         </div>
       </div>
     </section>
@@ -445,141 +360,111 @@ function Credentials({ education, certifications, badges, languages }) {
   if (!hasAny) return null;
 
   return (
-    <section className="band band--tint" id="credentials">
-      <div className="wrap stack-16">
+    <section className="band" id="credentials">
+      <div className="wrap">
         <SectionHeader
-          eyebrow="Credentials"
-          headline="Schooling, certification and"
-          emphasis="the receipts"
+          headline="Schooling, certification and the receipts"
           lede="Every badge below links to its issuer. English is B1, stated as such."
         />
 
-        <div className="stack-12">
-          {education.length ? (
-            <div className="grid-3">
-              {education.map((edu, index) => (
-                <Reveal key={edu.degree} index={index}>
-                  <article className="card" style={{ height: '100%' }}>
-                    <div className="cred">
-                      <h3 className="h4">{edu.degree}</h3>
-                      <p className="cred__org">{edu.school}</p>
-                      <p className="cred__period">{edu.period}</p>
-                      {edu.description ? (
-                        <p className="body" style={{ marginTop: 'var(--s-2)' }}>{edu.description}</p>
-                      ) : null}
-                    </div>
-                  </article>
-                </Reveal>
+        {education.length ? (
+          <div className="columns">
+            {education.map((edu) => (
+              <article key={edu.degree}>
+                <h3 className="h4">{edu.degree}</h3>
+                <p className="small">{edu.school}</p>
+                <p className="small">{edu.period}</p>
+                {edu.description ? <p className="body">{edu.description}</p> : null}
+              </article>
+            ))}
+          </div>
+        ) : null}
+
+        {badges.length ? (
+          <div className="credential-block">
+            <h3 className="h3">Badges</h3>
+            <div className="badges">
+              {badges.map((badge) => (
+                <a className="badge" key={badge.name} href={badge.url} target="_blank" rel="noopener noreferrer">
+                  {badge.image ? <img src={badge.image} alt="" width="72" height="72" loading="lazy" /> : null}
+                  <span>
+                    <span className="badge__name">{badge.name}</span>
+                    <span className="small">{badge.issuer}, {badge.issued.slice(0, 4)}</span>
+                  </span>
+                </a>
               ))}
             </div>
-          ) : null}
+          </div>
+        ) : null}
 
-          {certifications.length ? (
-            <Reveal>
-              <div className="list-card">
-                {certifications.map((cert) => (
-                  <article className="xp" key={cert.name}>
-                    <div className="xp__period">{cert.date}</div>
-                    <div className="stack-3">
-                      <h3 className="h4">{cert.name}</h3>
-                      <p className="xp__org">{cert.issuer}</p>
-                    </div>
-                    <span />
-                  </article>
-                ))}
-              </div>
-            </Reveal>
-          ) : null}
-
-          {badges.length ? (
-            <Reveal>
-              <div className="badges">
-                {badges.map((badge) => (
-                  <a
-                    className="badge"
-                    key={badge.name}
-                    href={badge.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {badge.image ? (
-                      <img className="badge__img" src={badge.image} alt="" loading="lazy" />
-                    ) : null}
-                    <span>
-                      <span className="badge__name">{badge.name}</span>
-                      <span className="badge__meta">{badge.issuer} · {badge.issued}</span>
-                    </span>
-                  </a>
-                ))}
-              </div>
-            </Reveal>
-          ) : null}
-
-          {languages.length ? (
-            <Reveal>
-              <div className="stack-4">
-                <p className="eyebrow">Languages</p>
-                <div className="langs">
-                  {languages.map((lang) => (
-                    <div key={lang.language}>
-                      <span className="lang__name">{lang.language}</span>
-                      <span className="lang__level">{lang.level}</span>
-                    </div>
+        {certifications.length ? (
+          <div className="credential-block">
+            <h3 className="h3">Certificates</h3>
+            <dl className="ledger">
+              {groupConsecutive(certifications, 'issuer').map((group) => (
+                <div className="ledger__row" key={group.key}>
+                  <dt>{group.key}</dt>
+                  {group.items.map((cert) => (
+                    <dd key={cert.name}>
+                      <span>{cert.name.replace('Certificate of Completion: ', '')}</span>
+                      <span className="small">{cert.date}</span>
+                    </dd>
                   ))}
                 </div>
-              </div>
-            </Reveal>
-          ) : null}
-        </div>
+              ))}
+            </dl>
+          </div>
+        ) : null}
+
+        {languages.length ? (
+          <div className="credential-block">
+            <h3 className="h3">Languages</h3>
+            <dl className="ledger">
+              {languages.map((lang) => (
+                <div className="ledger__row" key={lang.language}>
+                  <dt>{lang.language}</dt>
+                  <dd>{lang.level}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        ) : null}
       </div>
     </section>
   );
 }
 
-function ContactBand({ contact, location }) {
+function ContactBand({ contact }) {
   if (!contact || !contact.email) return null;
 
   return (
-    <section className="band band--canvas" id="contact">
-      <div className="wrap">
-        <div className="cta">
-          <div className="stack-8" style={{ alignItems: 'center' }}>
-            <div className="stack-4" style={{ alignItems: 'center' }}>
-              <h2 className="h2">
-                Telephony, DevOps and<br /><span className="em">AI automation</span>, in the open
-              </h2>
-              {contact.text ? <p className="lead">{contact.text}</p> : null}
-              {location ? <p className="mono">{location}</p> : null}
-            </div>
-            <div className="cta__actions">
-              <Button href={`mailto:${contact.email}`} icon="mail">{contact.email}</Button>
-              {contact.linkedin ? (
-                <Button href={contact.linkedin} variant="secondary" icon="arrowUpRight" external>
-                  LinkedIn
-                </Button>
-              ) : null}
-            </div>
-          </div>
+    <section className="band band--white" id="contact">
+      <div className="wrap contact">
+        <SectionHeader
+          headline="Telephony, DevOps and AI automation, in the open"
+          lede={contact.text}
+        />
+        <div className="actions">
+          <Button href={`mailto:${contact.email}`} icon="mail">{contact.email}</Button>
+          {contact.linkedin ? (
+            <Button href={contact.linkedin} variant="secondary" icon="arrowUpRight" external>LinkedIn</Button>
+          ) : null}
+          {contact.github ? (
+            <Button href={contact.github} variant="secondary" icon="arrowUpRight" external>GitHub</Button>
+          ) : null}
         </div>
       </div>
     </section>
   );
 }
 
-function Footer({ data }) {
+function Footer({ data, reading }) {
   const year = new Date().getFullYear();
   return (
-    <footer className="band foot" style={{ paddingBlock: 'var(--s-12)' }}>
+    <footer className="foot">
       <div className="wrap foot__inner">
-        <span className="mono">{data.footer || `© ${year} ${data.name}`}</span>
-        <div className="foot__links">
-          {data.contact && data.contact.github ? (
-            <a className="foot__link" href={data.contact.github} target="_blank" rel="noopener noreferrer">
-              github.com/dny1020
-            </a>
-          ) : null}
-          {data.resumeUrl ? <a className="foot__link" href={data.resumeUrl} download>resume.pdf</a> : null}
-        </div>
+        <span className="small">{data.footer || `© ${year} ${data.name}`}</span>
+        <LocalReading reading={reading} />
       </div>
     </footer>
   );
@@ -643,7 +528,6 @@ function App() {
       <main>
         <Hero
           data={data}
-          reading={reading}
           avatarOk={avatarOk}
           onAvatarError={() => setAvatarOk(false)}
         />
@@ -657,9 +541,9 @@ function App() {
           badges={data.badges || []}
           languages={data.languages || []}
         />
-        <ContactBand contact={data.contact} location={data.location} />
+        <ContactBand contact={data.contact} />
       </main>
-      <Footer data={data} />
+      <Footer data={data} reading={reading} />
     </React.Fragment>
   );
 }

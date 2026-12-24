@@ -15,13 +15,13 @@ ROOT = Path(__file__).resolve().parent.parent
 FRONTEND = ROOT / "frontend"
 SOURCE = ROOT / "assets" / "IMG_2164.jpg"
 
-CANVAS = (250, 249, 246)  # --canvas from DESIGN.md, behind the OG card
-INK = (26, 27, 24)  # --ink
+CANVAS = (237, 241, 245)  # --mist from DESIGN.md
+INK = (20, 32, 48)  # --night
 MONOGRAM = "DN"
-# JetBrains Mono is one of the site's three families; DejaVu keeps the script
-# working on a machine that does not have it.
+# Mona Sans is the site's family; DejaVu keeps the script working on a machine
+# that does not have it.
 FONT_CANDIDATES = [
-    "/usr/share/fonts/truetype/jetbrains-mono/JetBrainsMono-Bold.ttf",
+    "/usr/share/fonts/truetype/mona-sans/MonaSans-Bold.ttf",
     "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
 ]
 
@@ -58,9 +58,9 @@ def main() -> None:
     except OSError as exc:
         raise SystemExit(f"Cannot read {SOURCE}: {exc}")
 
-    # The hero crops to 4:5, so the slot needs vertical pixels, not just width.
-    portrait = ImageOps.contain(source, (900, 750), Image.LANCZOS)
-    save_jpeg(portrait, FRONTEND / "portrait.jpg", 82)
+    # The hero spans the whole container, so it needs the full width.
+    portrait = ImageOps.contain(source, (2000, 1640), Image.LANCZOS)
+    save_jpeg(portrait, FRONTEND / "portrait.jpg", 78)
 
     # Social cards are 1.91:1. Crop the portrait to that ratio around the face,
     # which sits in the upper half of the frame.
