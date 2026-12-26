@@ -25,12 +25,14 @@ personal_homepage/
 │   ├── sitemap.xml
 │   └── *.jpg/.png/.ico/.svg  # generated, see "Images"
 ├── assets/           # source photo, not published
-└── scripts/          # resume.pdf and image generators, GitHub drift check
+└── scripts/          # image generator, static render, GitHub drift check
 ```
 
 ## Update content
 
-Edit `frontend/data.json` and push to `main` — CI/CD publishes it automatically. Also regenerate `frontend/resume.pdf`, or the deploy fails.
+Edit `frontend/data.json` and push to `main` — CI/CD publishes it automatically.
+
+The downloadable CV is `frontend/resume.pdf`, made outside this repository. It is not generated from `data.json`: replace the file by hand when the CV changes.
 
 ## Images
 
@@ -57,7 +59,7 @@ No analytics is installed, and none should be added here without a reason.
 Any push to `main` that touches `frontend/**` triggers the workflow:
 
 1. Transpiles `app.jsx` → `app.js` with Babel CLI
-2. Fails if `frontend/resume.pdf` is stale against `data.json`
+2. Renders `data.json` as plain HTML into `#root` (`scripts/render_static.py`)
 3. Uploads `frontend/` (minus `app.jsx`) and deploys it to GitHub Pages
 
 No secrets: the deploy authenticates with the workflow's own OIDC token.

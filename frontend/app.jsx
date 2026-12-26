@@ -56,6 +56,9 @@ function Icon({ name }) {
   return <svg className={`icon ${drift}`} viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg>;
 }
 
+/* Name the visitor's copy is saved under; the published path stays /resume.pdf. */
+const RESUME_FILENAME = 'CV_Jose_Danilo_Narvaez_AI_Engineer_EN.pdf';
+
 function Button({ href, variant = 'primary', icon = 'arrowRight', external, download, children }) {
   const rel = external ? 'noopener noreferrer' : undefined;
   return (
@@ -64,7 +67,7 @@ function Button({ href, variant = 'primary', icon = 'arrowRight', external, down
       href={href}
       target={external ? '_blank' : undefined}
       rel={rel}
-      download={download ? '' : undefined}
+      download={download}
     >
       {children}
       <Icon name={icon} />
@@ -161,7 +164,7 @@ function TopNav({ name, resumeUrl, current }) {
         <nav className="header__nav" aria-label="Sections">{links}</nav>
         {resumeUrl ? (
           <div className={`header__cta ${showResume ? 'is-shown' : ''}`}>
-            <Button href={resumeUrl} icon="download" download>Download CV</Button>
+            <Button href={resumeUrl} icon="download" download={RESUME_FILENAME}>Download CV</Button>
           </div>
         ) : null}
       </div>
@@ -209,7 +212,7 @@ function Hero({ data, avatarOk, onAvatarError }) {
           {data.bio ? <p className="hero__bio">{data.bio}</p> : null}
           <div className="actions">
             {data.resumeUrl ? (
-              <Button href={data.resumeUrl} icon="download" download>Download CV</Button>
+              <Button href={data.resumeUrl} icon="download" download={RESUME_FILENAME}>Download CV</Button>
             ) : null}
             {data.contact && data.contact.github ? (
               <Button href={data.contact.github} variant="secondary" icon="arrowUpRight" external>

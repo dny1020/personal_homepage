@@ -33,7 +33,7 @@ Content: 13+ years in IT, 6+ in VoIP engineering, all at the same telephony oper
 - Visitors arrive on desktop and mobile, often from a link with no prior context about who Danilo is.
 - Peers evaluate by leaving: they open GitHub, read source, hit an endpoint. Outbound links are part of the experience, not a leak.
 - The site is the public face of a personal infrastructure that the owner also uses daily (Forgejo, Vaultwarden, Immich, MinIO, AdGuard, WireGuard, behind nginx on a Raspberry Pi 4).
-- Content updates are a `data.json` edit plus a push to `main`; the downloadable `resume.pdf` is regenerated from that same file by a Python script.
+- Content updates are a `data.json` edit plus a push to `main`; the downloadable `resume.pdf` is a separate document, replaced by hand.
 
 ## Capabilities and Constraints
 
@@ -67,7 +67,7 @@ Real and verifiable:
 - **The homelab itself** — a Raspberry Pi running roughly fifteen self-hosted containers behind nginx, reachable only from the owner's own network and VPN, with TLS automated end to end. Nothing is publicly reachable by design. It must be *shown* (described, diagrammed, evidenced), never linked to something that 404s. Addressing, host details and the access rules stay out of this repository: they are reconnaissance, not evidence.
 - **Credly badges** with live issuer URLs: AWS Cloud Essentials, Cisco CyberOps Associate, Introduction to Cybersecurity, Networking Academy Learn-A-Thon 2023.
 - **LinkedIn** profile, embedded as an official badge.
-- **`resume.pdf`**, generated from `data.json`. A Spanish CV also exists in the repo root (`Curriculum vitae_spanish.docx/.pdf`) but is not published.
+- **`resume.pdf`**, the English CV, made outside this repository. A Spanish CV also exists in the repo root (`Curriculum vitae_spanish.docx/.pdf`) but is not published.
 
 Absences future work must not fabricate: no testimonials, no client case studies, no press, no uptime/traffic/performance metrics, no revenue or team-size claims, no certifications beyond those listed. English level is B1 (intermediate) and is stated as such.
 

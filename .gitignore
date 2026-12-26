@@ -38,6 +38,7 @@ frontend/package-lock.json
 # ====================
 Curriculum vitae_spanish.docx
 Curriculum vitae_spanish.pdf
+/CV_*.pdf
 
 # ====================
 # Claude Code
