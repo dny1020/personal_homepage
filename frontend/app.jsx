@@ -247,6 +247,98 @@ function Capabilities({ capabilities }) {
   );
 }
 
+/* Each drawing states what the repository documents; check its README before editing.
+   The text is real HTML, so it needs no separate description. */
+function DoctionDiagram() {
+  const routes = [
+    ['Browser', 'React app', '/app'],
+    ['Scripts', 'REST API', '/api'],
+    ['AI agents', 'MCP server', '/api/mcp']
+  ];
+  return (
+    <figure className="figure" aria-label="How doction is built">
+      <div className="system">
+        <ul className="system__routes">
+          {routes.map(([client, port, path]) => (
+            <li key={path}>
+              <span className="system__client">{client}</span>
+              <span className="system__port"><strong>{port}</strong> <span>{path}</span></span>
+            </li>
+          ))}
+        </ul>
+        <ul className="system__stores">
+          <li><strong>PostgreSQL</strong> <span>Pages, search and links</span></li>
+          <li><strong>Git repository</strong> <span>One commit per save</span></li>
+        </ul>
+      </div>
+      <figcaption>It only retrieves. The language model lives in your agent, not here.</figcaption>
+    </figure>
+  );
+}
+
+function PulseDiagram() {
+  const signals = [['Traffic', 40], ['Weather', 25], ['Events', 20], ['Popularity', 15]];
+  return (
+    <figure className="figure" aria-label="Weight of each signal in the Activity Score">
+      <h4 className="h4">What the Activity Score weighs</h4>
+      <ul className="weights">
+        {signals.map(([name, weight]) => (
+          <li key={name}>
+            <span>{name}</span>
+            <span className="weights__track" aria-hidden="true">
+              <span style={{ width: `${(weight / signals[0][1]) * 100}%` }} />
+            </span>
+            <span>{weight}%</span>
+          </li>
+        ))}
+      </ul>
+      <figcaption>A missing signal is dropped, the rest are reweighted, and confidence falls.</figcaption>
+    </figure>
+  );
+}
+
+function CoffeeDiagram() {
+  return (
+    <figure className="figure" aria-label="How a coffee gets logged">
+      <ol className="steps">
+        <li>iPhone Shortcut</li>
+        <li>POST /api/v1/coffee/</li>
+        <li>SQLite, through Prisma</li>
+      </ol>
+    </figure>
+  );
+}
+
+function DotfilesDiagram() {
+  const packages = [
+    ['zsh, tmux', 'Shell and multiplexer'],
+    ['nvim', 'Editor, LSP and completion'],
+    ['claude', 'Agents, skills and settings'],
+    ['llama', 'Local model as a user service'],
+    ['scripts', 'The verify gate']
+  ];
+  return (
+    <figure className="figure" aria-label="What the dotfiles link">
+      <h4 className="h4">Linked with Stow</h4>
+      <dl className="packages">
+        {packages.map(([name, purpose]) => (
+          <div key={name}><dt>{name}</dt><dd>{purpose}</dd></div>
+        ))}
+      </dl>
+    </figure>
+  );
+}
+
+const PROJECT_DIAGRAMS = {
+  doction: DoctionDiagram,
+  pulse_bogota: PulseDiagram,
+  'Coffee Tracker API': CoffeeDiagram,
+  dotfiles: DotfilesDiagram
+};
+
+/* Cells by position: two columns, one, one, two. Any further project takes one. */
+const PROJECT_CELLS = ['project--lead', '', '', 'project--wide'];
+
 function Projects({ projects }) {
   if (!projects.length) return null;
 
@@ -258,22 +350,26 @@ function Projects({ projects }) {
           lede="Every project below is a public repository. The source is the proof: there is nothing here you cannot go and read."
         />
         <div className="projects">
-          {projects.map((project, index) => (
-            <article className={`project ${index === 0 ? 'project--lead' : ''}`} key={project.name}>
-              <h3 className="project__name">
-                {project.github ? (
-                  <a href={project.github} target="_blank" rel="noopener noreferrer">
-                    {project.name}
-                    <Icon name="arrowUpRight" />
-                  </a>
-                ) : project.name}
-              </h3>
-              <div className="project__body">
-                <p className="body">{project.description}</p>
-                <p className="keywords">{(project.tags || []).join(', ')}</p>
-              </div>
-            </article>
-          ))}
+          {projects.map((project, index) => {
+            const Diagram = PROJECT_DIAGRAMS[project.name];
+            return (
+              <article className={`project ${PROJECT_CELLS[index] || ''}`} key={project.name}>
+                <h3 className="project__name">
+                  {project.github ? (
+                    <a href={project.github} target="_blank" rel="noopener noreferrer">
+                      {project.name}
+                      <Icon name="arrowUpRight" />
+                    </a>
+                  ) : project.name}
+                </h3>
+                <div className="project__body">
+                  <p className="body">{project.description}</p>
+                  <p className="keywords">{(project.tags || []).join(', ')}</p>
+                </div>
+                {Diagram ? <Diagram /> : null}
+              </article>
+            );
+          })}
         </div>
       </div>
     </section>

@@ -39,7 +39,11 @@ Everything after it is flat and quiet.
   behind it. Text on it is always `night`, never `steel`, because the photo runs from white
   to black. Without `backdrop-filter`, or with reduced transparency, both turn solid.
 - **Cards** are for projects only: they are things you open, and the whole card is the link.
-  The first project in `data.json` is the large one; the rest fill rows of three.
+  They sit in a bento, by order in `data.json`: two columns, one, one, two. Any further
+  project takes one column.
+- **Diagrams**: each project shows one drawing of something its repository documents, in
+  the lines and nodes of the homelab. They are HTML text, never blue, and not animated.
+  They live in `PROJECT_DIAGRAMS` in `app.jsx`; a project without one is a plain card.
 - **Type** is Mona Sans throughout, wide for headlines and normal for reading. No
   uppercase labels, no monospace, no single word styled differently in a headline.
 - **Colour**: `blue` means something you can act on, or the current role. `night` as a

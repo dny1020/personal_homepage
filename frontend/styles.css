@@ -301,6 +301,8 @@ img { display: block; max-width: 100%; }
 
 .project {
   position: relative;
+  display: flex;
+  flex-direction: column;
   padding: 28px;
   border: 1px solid var(--line);
   border-radius: 18px;
@@ -316,12 +318,8 @@ img { display: block; max-width: 100%; }
 .project__name a:focus-visible::after { outline: 2px solid var(--blue); outline-offset: 3px; }
 
 .project--lead {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 40px;
-  align-items: end;
-  padding: 48px;
+  grid-column: span 2;
+  padding: 40px;
   border-color: var(--light);
   background: var(--light);
 }
@@ -332,11 +330,98 @@ img { display: block; max-width: 100%; }
   letter-spacing: -0.04em;
 }
 .project--lead .icon { width: .4em; height: .4em; }
-.project--lead .body { margin-top: 0; font-size: 1.125rem; color: var(--night); }
+.project--lead .body { margin-top: 24px; font-size: 1.125rem; color: var(--night); }
+
+.project--wide {
+  grid-column: span 2;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: auto 1fr;
+  column-gap: 40px;
+}
+.project--wide .figure { grid-area: 1 / 2 / 3 / 3; display: flex; flex-direction: column; margin: 0; padding: 0; }
+/* The rows share whatever height the neighbouring card sets. */
+.project--wide .packages { flex: 1; display: grid; }
+
+/* ── Project diagrams: same lines and nodes as the homelab ── */
+
+.figure { margin: auto 0 0; padding-top: 32px; font-size: .9375rem; line-height: 1.5; }
+.figure :is(ul, ol, dl, dd) { margin: 0; padding: 0; list-style: none; }
+.figure strong { font-weight: 600; }
+.figure figcaption { margin-top: 20px; font-size: .875rem; color: var(--steel); }
+.project--lead figcaption { color: var(--night); }
+
+.system { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 48px; align-items: center; }
+.system__routes { position: relative; }
+.system__routes li { display: grid; grid-template-columns: 7rem minmax(0, 1fr); }
+.system__client { display: flex; align-items: center; gap: 10px; font-weight: 500; white-space: nowrap; }
+.system__client::after { content: ''; flex: 1; height: 1.5px; background: var(--steel); }
+.system__port { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; padding: 14px 18px; background: var(--white); }
+.system__routes li + li .system__port { border-top: 1px solid var(--line); }
+.system__routes li:first-child .system__port { border-radius: 10px 10px 0 0; }
+.system__routes li:last-child .system__port { border-radius: 0 0 10px 10px; }
+/* The wire from the app to where a page is kept. */
+.system__routes::after {
+  content: '';
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  width: 48px;
+  height: 1.5px;
+  background: var(--steel);
+}
+.figure .system__stores { padding-left: 20px; border-left: 1.5px solid var(--steel); }
+.system__stores li { padding: 10px 0; }
+.system__stores :is(strong, span) { display: block; }
+
+.weights { display: grid; gap: 10px; }
+.figure .weights { margin-top: 12px; }
+.weights li { display: grid; grid-template-columns: 5.25rem minmax(0, 1fr) 2.5rem; gap: 12px; align-items: center; }
+.weights li > :last-child { text-align: right; font-weight: 600; }
+.weights__track span { display: block; height: 10px; border-radius: 3px; background: var(--night); }
+
+.steps li { position: relative; padding: 0 0 18px 24px; font-weight: 500; overflow-wrap: anywhere; }
+.steps li:last-child { padding-bottom: 0; }
+.steps li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 7px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--night);
+}
+.steps li + li::after {
+  content: '';
+  position: absolute;
+  left: 4px;
+  bottom: calc(100% - 4px);
+  height: 25px;
+  width: 1.5px;
+  background: var(--line-control);
+}
+
+.packages div { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: 12px; align-items: center; padding: 9px 0; border-top: 1px solid var(--line); }
+.packages div:first-child { border-top: 0; }
+.packages dt { font-weight: 600; }
+.packages dd { color: var(--steel); }
 
 @media (max-width: 999px) {
   .projects { grid-template-columns: minmax(0, 1fr); }
-  .project--lead { grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 28px; }
+  .project--lead, .project--wide { grid-column: auto; }
+  .project--lead { padding: 28px; }
+}
+
+@media (max-width: 599px) {
+  .project, .project--lead { padding: 24px 20px; }
+  .project--wide { display: flex; }
+  .project--wide .figure { padding-top: 32px; }
+  .system { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .system__routes li { grid-template-columns: 6rem minmax(0, 1fr); }
+  .system__port { padding: 12px 14px; }
+  .system__routes::after { left: calc(6rem + 20px); top: 100%; width: 1.5px; height: 28px; }
+  .figure .system__stores { margin-left: calc(6rem + 20px); }
 }
 
 /* ── Experience ── */
