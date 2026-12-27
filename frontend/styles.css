@@ -554,6 +554,7 @@ img { display: block; max-width: 100%; }
 .foot { padding-block: 32px; }
 .foot__inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 32px; }
 .foot .small { margin: 0; }
+.foot__notice { flex-basis: 100%; }
 
 .not-found { min-height: 100vh; display: flex; align-items: center; }
 .not-found .section-head { margin-bottom: 0; }

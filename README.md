@@ -25,6 +25,7 @@ personal_homepage/
 │   ├── sitemap.xml
 │   └── *.jpg/.png/.ico/.svg  # generated, see "Images"
 ├── assets/           # source photo, not published
+├── worker/           # visit notices, see "Visit notices"
 └── scripts/          # image generator, static render, GitHub drift check
 ```
 
@@ -52,7 +53,16 @@ The site is verified as a domain property, which needs no marker file in this re
 2. Add the `TXT` record it gives you to the Cloudflare zone, then Verify
 3. Sitemaps → submit `https://danilocloud.me/sitemap.xml`
 
-No analytics is installed, and none should be added here without a reason.
+## Visit notices
+
+`worker/` is a Cloudflare Worker on `stats.danilocloud.me` that sends an ntfy.sh notification when someone opens the site or downloads the CV: event, approximate city, Bogotá time and referring site. It stores nothing, and its logs are off because they would keep the visitor's IP. The footer says so; keep both in step.
+
+- Browsers sending Global Privacy Control or Do Not Track are not counted. Open `https://danilocloud.me/#owner` once to silence your own browser.
+- Test: `cd worker && node --test`
+- Deploy (by hand, not in CI): `cd worker && npx wrangler deploy`
+- Secrets: `npx wrangler secret put NTFY_TOPIC` (on ntfy.sh the topic name works as a password) and, optionally, `NTFY_TOKEN`
+
+No other analytics is installed, and none should be added here without a reason.
 
 ## CI/CD
 

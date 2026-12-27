@@ -1,0 +1,16 @@
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "avisos-visitas",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "stats.danilocloud.me", "custom_domain": true }],
+  // Off on purpose: Workers Logs would keep request headers, and the site says no IP is stored.
+  "observability": { "enabled": false },
+  "secrets": { "required": ["NTFY_TOPIC"] },
+  "ratelimits": [
+    { "name": "LIMITE_VISITANTE", "namespace_id": "4101", "simple": { "limit": 4, "period": 60 } },
+    { "name": "LIMITE_TOTAL", "namespace_id": "4102", "simple": { "limit": 20, "period": 60 } }
+  ]
+}

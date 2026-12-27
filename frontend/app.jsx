@@ -14,6 +14,28 @@ const WEATHER_LABELS = {
   82: 'heavy showers', 95: 'storm', 96: 'storm', 99: 'storm'
 };
 
+/* Tells the owner that someone visited or took the CV. It sends the event and the referring
+   site; worker/ adds the approximate city. Nothing is stored about the visitor. */
+const NOTICE_URL = 'https://stats.danilocloud.me/';
+const OWNER_KEY = 'owner-device';
+
+function isOwnerDevice() {
+  try {
+    /* Opening the site once with #owner silences this browser. */
+    if (window.location.hash === '#owner') localStorage.setItem(OWNER_KEY, '1');
+    return localStorage.getItem(OWNER_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function sendNotice(evento) {
+  if (window.location.hostname !== 'danilocloud.me' || !navigator.sendBeacon) return;
+  if (navigator.globalPrivacyControl || navigator.doNotTrack === '1' || isOwnerDevice()) return;
+  const origen = document.referrer ? new URL(document.referrer).hostname : null;
+  navigator.sendBeacon(NOTICE_URL, JSON.stringify({ evento, origen }));
+}
+
 const SECTIONS = [
   { id: 'work', label: 'Work' },
   { id: 'experience', label: 'Experience' },
@@ -59,7 +81,7 @@ function Icon({ name }) {
 /* Name the visitor's copy is saved under; the published path stays /resume.pdf. */
 const RESUME_FILENAME = 'CV_Jose_Danilo_Narvaez_AI_Engineer_EN.pdf';
 
-function Button({ href, variant = 'primary', icon = 'arrowRight', external, download, children }) {
+function Button({ href, variant = 'primary', icon = 'arrowRight', external, download, onClick, children }) {
   const rel = external ? 'noopener noreferrer' : undefined;
   return (
     <a
@@ -68,6 +90,7 @@ function Button({ href, variant = 'primary', icon = 'arrowRight', external, down
       target={external ? '_blank' : undefined}
       rel={rel}
       download={download}
+      onClick={onClick}
     >
       {children}
       <Icon name={icon} />
@@ -164,7 +187,7 @@ function TopNav({ name, resumeUrl, current }) {
         <nav className="header__nav" aria-label="Sections">{links}</nav>
         {resumeUrl ? (
           <div className={`header__cta ${showResume ? 'is-shown' : ''}`}>
-            <Button href={resumeUrl} icon="download" download={RESUME_FILENAME}>Download CV</Button>
+            <Button href={resumeUrl} icon="download" download={RESUME_FILENAME} onClick={() => sendNotice('cv')}>Download CV</Button>
           </div>
         ) : null}
       </div>
@@ -212,7 +235,7 @@ function Hero({ data, avatarOk, onAvatarError }) {
           {data.bio ? <p className="hero__bio">{data.bio}</p> : null}
           <div className="actions">
             {data.resumeUrl ? (
-              <Button href={data.resumeUrl} icon="download" download={RESUME_FILENAME}>Download CV</Button>
+              <Button href={data.resumeUrl} icon="download" download={RESUME_FILENAME} onClick={() => sendNotice('cv')}>Download CV</Button>
             ) : null}
             {data.contact && data.contact.github ? (
               <Button href={data.contact.github} variant="secondary" icon="arrowUpRight" external>
@@ -575,6 +598,7 @@ function Footer({ data, reading }) {
       <div className="wrap foot__inner">
         <span className="small">{data.footer || `© ${year} ${data.name}`}</span>
         <LocalReading reading={reading} />
+        <span className="small foot__notice">Visits and CV downloads notify me with an approximate city. No cookies, no IPs stored.</span>
       </div>
     </footer>
   );
@@ -585,6 +609,12 @@ function App() {
   const [reading, setReading] = useState(null);
   const [avatarOk, setAvatarOk] = useState(true);
   const [current, setCurrent] = useState(null);
+
+  useEffect(() => {
+    /* A reload is the same visit. */
+    const [entry] = performance.getEntriesByType('navigation');
+    if (!entry || entry.type === 'navigate') sendNotice('visita');
+  }, []);
 
   useEffect(() => {
     fetch('data.json')

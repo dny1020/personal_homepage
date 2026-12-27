@@ -67,3 +67,7 @@ docs/preview/
 # Python
 __pycache__/
 .impeccable/
+
+# Cloudflare Worker local state
+.wrangler/
+.dev.vars*
